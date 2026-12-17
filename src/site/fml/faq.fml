@@ -17,47 +17,52 @@
 
 -->
 <faqs xmlns="http://maven.apache.org/FML/1.0.1"
-  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/FML/1.0.1 http://maven.apache.org/xsd/fml-1.0.1.xsd"
-  title="Frequently Asked Questions"
-  toplink="false">
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://maven.apache.org/FML/1.0.1 http://maven.apache.org/xsd/fml-1.0.1.xsd"
+      title="Frequently Asked Questions"
+      toplink="false">
 
-    <part id="General">
-        <faq id="faq.what">
-            <question>What is MyBatis Migration Schema?</question>
-            <answer>
-                <p>MyBatis Migrations Schema is a tool that will change the way you manage changes to your database.
-            You can watch an amazing introductive <a href="http://mybatis.org/migrations_video.html">video</a>!!!</p>
-            </answer>
-        </faq>
+  <part id="General">
+    <faq id="faq.what">
+      <question>What is MyBatis Migration Schema?</question>
+      <answer>
+        <p>MyBatis Migrations Schema is a tool that will change the way you manage changes to your database.
+        You can watch an amazing introductive <a href="http://mybatis.org/migrations_video.html">video</a>!!!</p>
+      </answer>
+    </faq>
 
-        <faq id="faq.how.jdbc">
-            <question>How can I configure my JDBC connection?</question>
-            <answer><p>Users can configure their preferred JDBC connection in this way:</p>
-            <source><![CDATA[<plugins>
+    <faq id="faq.how.jdbc">
+      <question>How can I configure my JDBC connection?</question>
+      <answer>
+        <p>Users can configure their preferred JDBC connection by adding the appropriate JDBC driver as a dependency of the Migrations Maven Plugin. For example, the following configuration uses the PostgreSQL JDBC driver:</p>
+        <source><![CDATA[<plugins>
   <plugin>
     <groupId>org.mybatis.maven</groupId>
     <artifactId>migrations-maven-plugin</artifactId>
     <version>X.X</version>
     <configuration>
-      <repository> [your migration repository] </repository>
+      <repository>[your migration repository]</repository>
     </configuration>
     <dependencies>
       <dependency>
-        <groupId>org.apache.derby</groupId>
-        <artifactId>derby</artifactId>
-        <version>10.5.3.0_1</version>
+        <groupId>org.postgresql</groupId>
+        <artifactId>postgresql</artifactId>
+        <version>${postgresql.version}</version>
       </dependency>
     </dependencies>
   </plugin>
-<plugins>]]></source></answer>
-        </faq>
+</plugins>]]></source>
+        <p>Replace the example JDBC driver dependency with the driver appropriate for your database. The driver must be available to the plugin at runtime.</p>
+      </answer>
+    </faq>
 
-        <faq id="faq.how.skip">
-            <question>How can I skip the migration goals?</question>
-            <answer><p>
-Simply setting the property <code>migration.skip</code> to <code>true</code>, i.e.</p>
-            <pre><![CDATA[mvn -Dmigration.skip=true clean test]]></pre></answer>
-        </faq>
-    </part>
+    <faq id="faq.how.skip">
+      <question>How can I skip the migration goals?</question>
+      <answer>
+        <p>Simply setting the property <code>migration.skip</code> to <code>true</code>, i.e.</p>
+        <pre><![CDATA[mvn -Dmigration.skip=true clean test]]></pre>
+      </answer>
+    </faq>
+  </part>
+
 </faqs>
