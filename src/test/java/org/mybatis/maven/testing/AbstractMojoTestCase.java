@@ -43,6 +43,7 @@ import java.io.Reader;
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Field;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -200,7 +201,7 @@ public abstract class AbstractMojoTestCase extends PlexusTestCase {
       } else if ("jar".equalsIgnoreCase(resource.getProtocol())) {
         // TODO is there a helper for this somewhere?
         try {
-          URL jarfile = new URL(resource.getPath());
+          URL jarfile = URI.create(resource.getPath()).toURL();
           if ("file".equalsIgnoreCase(jarfile.getProtocol())) {
             String path = jarfile.getPath();
             if (path.endsWith(pluginDescriptorLocation)) {
