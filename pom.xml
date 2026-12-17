@@ -17,6 +17,7 @@
 
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
@@ -68,7 +69,7 @@
     <module.name>org.mybatis.maven.migrations</module.name>
 
     <!-- External Modules -->
-    <maven.version>3.10.2</maven.version>
+    <maven.version>3.10.3</maven.version>
 
     <!-- Targeted patches -->
     <beanutils.version>1.11.0</beanutils.version>
@@ -349,7 +350,7 @@
                       <pluginExecutionFilter>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-plugin-plugin</artifactId>
-                        <versionRange>[3.13.1,)</versionRange>
+                        <versionRange>[0,)</versionRange>
                         <goals>
                           <goal>helpmojo</goal>
                           <goal>descriptor</goal>
@@ -363,7 +364,7 @@
                       <pluginExecutionFilter>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-invoker-plugin</artifactId>
-                        <versionRange>[3.7.0,)</versionRange>
+                        <versionRange>[0,)</versionRange>
                         <goals>
                           <goal>install</goal>
                         </goals>
