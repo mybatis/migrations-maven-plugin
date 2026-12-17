@@ -70,6 +70,7 @@
 
     <!-- External Modules -->
     <maven.version>3.10.3</maven.version>
+    <slf4j.version>2.0.20</slf4j.version>
 
     <!-- Reproducible Builds -->
     <project.build.outputTimestamp>1783725917</project.build.outputTimestamp>
@@ -85,6 +86,12 @@
         <version>5.25.0</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>${slf4j.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -189,7 +196,7 @@
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-simple</artifactId>
-      <version>2.0.20</version>
+      <version>${slf4j.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
