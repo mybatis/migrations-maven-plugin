@@ -49,7 +49,6 @@ public final class MigrationStatusReportView {
     sink.head_();
     sink.body();
 
-    // Generate title
     sink.section1();
     sink.sectionTitle1();
     sink.text(bundle.getString("migration.status.report.mainTitle"));
@@ -62,37 +61,46 @@ public final class MigrationStatusReportView {
     sink.text(bundle.getString("migration.status.report.secondSectionTitle"));
     sink.sectionTitle2_();
 
-    for (Entry<MavenProject, List<Change>> entries : changes.entrySet()) {
+    for (Entry<MavenProject, List<Change>> entry : changes.entrySet()) {
       if (isAggregate) {
         sink.section3();
         sink.sectionTitle3();
-        sink.text(bundle.getString("migration.status.report.moduleTitle") + entries.getKey().getName());
+        sink.text(bundle.getString("migration.status.report.moduleTitle") + entry.getKey().getName());
         sink.sectionTitle3_();
       }
-      generateStatisticsTable(sink, entries.getValue());
+
+      generateStatisticsTable(sink, entry.getValue());
+
+      if (isAggregate) {
+        sink.section3_();
+      }
     }
 
     sink.section2_();
     sink.lineBreak();
 
-    sink.section3();
+    sink.section2();
     sink.sectionTitle2();
     sink.text(bundle.getString("migration.status.report.thirdSectionTitle"));
     sink.sectionTitle2_();
-    for (Entry<MavenProject, List<Change>> entries : changes.entrySet()) {
+
+    for (Entry<MavenProject, List<Change>> entry : changes.entrySet()) {
       if (isAggregate) {
         sink.section3();
         sink.sectionTitle3();
-        sink.text(bundle.getString("migration.status.report.moduleTitle") + entries.getKey().getName());
+        sink.text(bundle.getString("migration.status.report.moduleTitle") + entry.getKey().getName());
         sink.sectionTitle3_();
       }
-      // Generate Unused declared dependencies:
-      generateChangesTable(sink, entries.getValue());
+
+      generateChangesTable(sink, entry.getValue());
+
+      if (isAggregate) {
+        sink.section3_();
+      }
     }
 
-    sink.section3_();
+    sink.section2_();
 
-    // Closing the report
     sink.body_();
     sink.flush();
     sink.close();
