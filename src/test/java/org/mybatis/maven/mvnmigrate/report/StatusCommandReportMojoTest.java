@@ -17,6 +17,7 @@ package org.mybatis.maven.mvnmigrate.report;
 
 import java.io.File;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.Locale;
 
@@ -32,7 +33,7 @@ class StatusCommandReportMojoTest {
     MavenProject project = new MavenProject();
     project.setExecutionRoot(false);
     setField(mojo, "project", project);
-    mojo.aggregate = true;
+    setField(mojo, "aggregate", true);
 
     Assertions.assertDoesNotThrow(() -> mojo.executeReport(Locale.ENGLISH));
   }
@@ -43,7 +44,7 @@ class StatusCommandReportMojoTest {
     MavenProject project = new MavenProject();
     project.setExecutionRoot(true);
     setField(mojo, "project", project);
-    mojo.skip = true;
+    setField(mojo, "skip", true);
 
     Assertions.assertDoesNotThrow(() -> mojo.executeReport(Locale.ENGLISH));
   }
@@ -72,19 +73,46 @@ class StatusCommandReportMojoTest {
   @Test
   void testMetadataMethods() throws Exception {
     StatusCommandReportMojo mojo = new StatusCommandReportMojo();
-    File outputDir = Path.of("target").toFile();
+    File outputDir = Path.of("target").toFile().getAbsoluteFile();
     setField(mojo, "outputDirectory", outputDir);
 
     Assertions.assertEquals("migration-status-analysis", mojo.getOutputName());
     Assertions.assertEquals("MyBatis Migration Schema", mojo.getName(Locale.ENGLISH));
     Assertions.assertEquals("MyBatis Migration Schema status of database migration",
         mojo.getDescription(Locale.ENGLISH));
-    Assertions.assertEquals(outputDir.toString(), mojo.getOutputDirectory());
+    Assertions.assertEquals(outputDir.toString(), invokeMethod(mojo, "getOutputDirectory"));
   }
 
   private static void setField(Object target, String fieldName, Object value) throws Exception {
-    Field field = target.getClass().getDeclaredField(fieldName);
-    field.setAccessible(true);
-    field.set(target, value);
+    Class<?> type = target.getClass();
+
+    while (type != null) {
+      try {
+        Field field = type.getDeclaredField(fieldName);
+        field.setAccessible(true);
+        field.set(target, value);
+        return;
+      } catch (NoSuchFieldException e) {
+        type = type.getSuperclass();
+      }
+    }
+
+    throw new NoSuchFieldException(fieldName);
+  }
+
+  private static Object invokeMethod(Object target, String methodName) throws Exception {
+    Class<?> type = target.getClass();
+
+    while (type != null) {
+      try {
+        Method method = type.getDeclaredMethod(methodName);
+        method.setAccessible(true);
+        return method.invoke(target);
+      } catch (NoSuchMethodException e) {
+        type = type.getSuperclass();
+      }
+    }
+
+    throw new NoSuchMethodException(methodName);
   }
 }

@@ -17,20 +17,17 @@ package org.mybatis.maven.mvnmigrate.report;
 
 import java.io.File;
 import java.nio.file.Path;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
-
-import javax.inject.Inject;
 
 import org.apache.ibatis.migration.Change;
 import org.apache.ibatis.migration.commands.StatusCommand;
 import org.apache.ibatis.migration.operations.StatusOperation;
 import org.apache.ibatis.migration.options.SelectedOptions;
 import org.apache.maven.doxia.sink.Sink;
-import org.apache.maven.doxia.siterenderer.Renderer;
 import org.apache.maven.model.ReportPlugin;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -40,8 +37,7 @@ import org.apache.maven.reporting.MavenReportException;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
 
 /**
- * Extends {@link AbstractMavenReport}. <br>
- * Class to generate a Maven report.
+ * Generates a Maven report containing migration status information.
  */
 @Mojo(name = "status-report")
 public final class StatusCommandReportMojo extends AbstractMavenReport {
@@ -50,61 +46,23 @@ public final class StatusCommandReportMojo extends AbstractMavenReport {
 
   private static final String DEFAULT_ENVIRONMENT = "development";
 
-  private static final boolean DEFAULT_FORCE = false;
-
   /**
-   * The Maven project to analyze.
-   */
-  @Parameter(property = "project", required = true, readonly = true)
-  private MavenProject project;
-
-  /**
-   * Target folder.
+   * Target build directory.
    */
   @Parameter(property = "project.build.directory", readonly = true)
-  private File outputDirectory;
-
-  /**
-   * The projects in the reactor for aggregation report.
-   */
-  @Parameter(property = "reactorProjects", readonly = true)
-  protected List<MavenProject> reactorProjects;
-
-  /**
-   * The project site renderer.
-   */
-  @Inject
-  private Renderer siteRenderer;
-
-  /**
-   * Location of migrate repository.
-   */
-  @Parameter(property = "migration.path", defaultValue = ".")
-  protected File repository;
-
-  /**
-   * Environment to configure. Default environment is 'development'.
-   */
-  @Parameter(property = "migration.env", defaultValue = "development")
-  protected String environment;
-
-  /**
-   * Forces script to continue even if SQL errors are encountered.
-   */
-  @Parameter(property = "migration.force", defaultValue = "false")
-  protected boolean force;
+  private File buildDirectory;
 
   /**
    * Skip migration actions.
    */
   @Parameter(property = "migration.skip", defaultValue = "false")
-  protected boolean skip;
+  private boolean skip;
 
   /**
    * Aggregate report results.
    */
   @Parameter(property = "migration.aggregate", defaultValue = "false")
-  protected boolean aggregate;
+  private boolean aggregate;
 
   @Override
   protected void executeReport(Locale locale) throws MavenReportException {
@@ -119,45 +77,61 @@ public final class StatusCommandReportMojo extends AbstractMavenReport {
       return;
     }
 
-    // Step 0: Checking pom availability
-    if ("pom".equals(this.project.getPackaging()) && !aggregate) {
+    if ("pom".equals(project.getPackaging()) && !aggregate) {
       if (this.getLog().isInfoEnabled()) {
-        this.getLog().info("migration.status.report.skipped.pom");
+        this.getLog().info(getBundle(locale).getString("migration.status.report.skipped.pom"));
       }
       return;
     }
 
-    if (this.outputDirectory == null || !this.outputDirectory.exists()) {
+    if (this.buildDirectory == null || !this.buildDirectory.exists()) {
       if (this.getLog().isInfoEnabled()) {
         this.getLog().info(getBundle(locale).getString("migration.status.report.skipped.no.target"));
       }
       return;
     }
 
-    Map<MavenProject, List<Change>> aggregateReport = new HashMap<>();
+    Map<MavenProject, List<Change>> aggregateReport = new LinkedHashMap<>();
+
+    String pluginKey = getBundle(locale).getString("migration.plugin.key");
 
     for (MavenProject mavenProject : reactorProjects) {
+      Map<String, ReportPlugin> reportPluginMap = mavenProject.getModel().getReporting() == null ? Map.of()
+          : mavenProject.getModel().getReporting().getReportPluginsAsMap();
 
-      Map<String, ReportPlugin> reportPluginMap = mavenProject.getModel().getReporting().getReportPluginsAsMap();
-      ReportPlugin plug = reportPluginMap.get(getBundle(locale).getString("migration.plugin.key"));
-
-      Xpp3Dom configurationDom = (Xpp3Dom) plug.getConfiguration();
+      ReportPlugin plugin = reportPluginMap.get(pluginKey);
 
       Path reactorRepo = DEFAULT_REPO;
       String reactorEnv = DEFAULT_ENVIRONMENT;
-      boolean reactorForce = DEFAULT_FORCE;
+      boolean reactorForce = false;
       boolean skipStatusCommand = false;
 
-      for (int i = 0; i < configurationDom.getChildCount(); i++) {
-        Xpp3Dom child = configurationDom.getChild(i);
-        if ("repository".equalsIgnoreCase(child.getName())) {
-          reactorRepo = Path.of(child.getValue());
-        } else if ("environment".equalsIgnoreCase(child.getName())) {
-          reactorEnv = child.getValue();
-        } else if ("force".equalsIgnoreCase(child.getName())) {
-          reactorForce = Boolean.valueOf(child.getValue());
-        } else if ("skip".equalsIgnoreCase(child.getName())) {
-          skipStatusCommand = Boolean.valueOf(child.getValue());
+      if (plugin != null && plugin.getConfiguration() instanceof Xpp3Dom) {
+        Xpp3Dom configurationDom = (Xpp3Dom) plugin.getConfiguration();
+        for (int i = 0; i < configurationDom.getChildCount(); i++) {
+          Xpp3Dom child = configurationDom.getChild(i);
+          String value = child.getValue();
+
+          if (value == null) {
+            continue;
+          }
+
+          switch (child.getName()) {
+            case "repository":
+              reactorRepo = Path.of(value);
+              break;
+            case "environment":
+              reactorEnv = value;
+              break;
+            case "force":
+              reactorForce = Boolean.parseBoolean(value);
+              break;
+            case "skip":
+              skipStatusCommand = Boolean.parseBoolean(value);
+              break;
+            default:
+              break;
+          }
         }
       }
 
@@ -173,6 +147,7 @@ public final class StatusCommandReportMojo extends AbstractMavenReport {
       StatusCommand analyzer = new StatusCommand(options);
       try {
         analyzer.execute();
+
         StatusOperation operation = analyzer.getOperation();
         List<Change> analysis = operation.getCurrentStatus();
 
@@ -184,31 +159,11 @@ public final class StatusCommandReportMojo extends AbstractMavenReport {
       }
     }
 
-    // Step 2: Create sink and bundle
     Sink sink = getSink();
     ResourceBundle bundle = getBundle(locale);
 
-    // Step 3: Generate the report
     MigrationStatusReportView view = new MigrationStatusReportView();
     view.generateReport(aggregateReport, sink, bundle, aggregate);
-  }
-
-  @Override
-  protected String getOutputDirectory() {
-    if (this.getLog().isInfoEnabled()) {
-      this.getLog().info(outputDirectory.toString());
-    }
-    return this.outputDirectory.toString();
-  }
-
-  @Override
-  protected MavenProject getProject() {
-    return this.project;
-  }
-
-  @Override
-  protected Renderer getSiteRenderer() {
-    return this.siteRenderer;
   }
 
   /**
@@ -224,6 +179,9 @@ public final class StatusCommandReportMojo extends AbstractMavenReport {
   /**
    * Return the name of the report.
    *
+   * @param locale
+   *          the report locale.
+   *
    * @return the name of the report.
    */
   @Override
@@ -233,6 +191,9 @@ public final class StatusCommandReportMojo extends AbstractMavenReport {
 
   /**
    * Return the description of the report.
+   *
+   * @param locale
+   *          the report locale.
    *
    * @return the description of the report.
    */
@@ -245,7 +206,9 @@ public final class StatusCommandReportMojo extends AbstractMavenReport {
    * Return the {@link ResourceBundle} given the current locale.
    *
    * @param locale
-   *          the current locale.
+   *          the report locale.
+   *
+   * @return the report resource bundle.
    */
   protected ResourceBundle getBundle(Locale locale) {
     return ResourceBundle.getBundle("migration-report", locale, this.getClass().getClassLoader());
