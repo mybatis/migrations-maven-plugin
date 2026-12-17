@@ -27,9 +27,9 @@
 
         <div id="breadcrumbs">
           <ul class="breadcrumb">
-        <li id="publishDate">Last Published: 10 Jul 2026<span class="divider">|</span>
+        <li id="publishDate">Last Published: 17 Dec 2026<span class="divider">|</span>
 </li>
-          <li id="projectVersion">Version: 1.4.1-SNAPSHOT</li>
+          <li id="projectVersion">Version: 1.5.0</li>
           </ul>
         </div>
       </header>
@@ -62,17 +62,27 @@
 <p><strong>Note</strong>:</p>
 <p>This goal should be used as a Maven report.</p>
 <p><strong>Full name</strong>:</p>
-<p>org.mybatis.maven:migrations-maven-plugin:1.4.1-SNAPSHOT:status-report</p>
+<p>org.mybatis.maven:migrations-maven-plugin:1.5.0:status-report</p>
 <p><strong>Description</strong>:</p>
-<p>Extends <code>org.apache.maven.reporting.AbstractMavenReport</code><!-- no javadoc sites associated -->
-.
-<br />
-Class to generate a Maven report.</p>
+<p>Generates a Maven report containing migration status information.</p>
 <p><strong>Attributes</strong>:</p>
 <ul>
 <li>Requires a Maven project to be executed.</li>
 <li>The goal is not marked as thread-safe and thus does not support parallel builds.</li>
-<li>Since version: <code>2.0</code>.</li></ul><section><a id="Optional_Parameters"></a>
+<li>Since version: <code>2.0</code>.</li></ul><section><a id="Required_Parameters"></a>
+<h2>Required Parameters</h2>
+<table class="table table-striped">
+<tr class="a">
+<th>Name</th>
+<th>Type</th>
+<th>Since</th>
+<th>Description</th></tr>
+<tr class="b">
+<td><a href="#outputDirectory"><code>&lt;outputDirectory&gt;</code></a></td>
+<td><code>File</code></td>
+<td><code>-</code></td>
+<td>The shared output directory for the report. Note that this parameter is only evaluated if the goal is run directly from the command line. If the goal is run indirectly as part of a site generation, the shared output directory configured in the <a href="https://maven.apache.org/plugins/maven-site-plugin/site-mojo.html#outputDirectory">Maven Site Plugin</a> is used instead.
+<p>A plugin may use any subdirectory structure (either using a hard-coded name or, ideally, an additional user-defined mojo parameter with a default value) to generate multi-page reports or external reports with the main output file (entry point) denoted by <code>getOutputPath()</code>.</p><br /><strong>Default</strong>: <code>${project.build.directory}/reports</code></td></tr></table></section><section><a id="Optional_Parameters"></a>
 <h2>Optional Parameters</h2>
 <table class="table table-striped">
 <tr class="a">
@@ -85,16 +95,6 @@ Class to generate a Maven report.</p>
 <td><code>boolean</code></td>
 <td><code>-</code></td>
 <td>Aggregate report results.<br /><strong>Default</strong>: <code>false</code><br /><strong>User Property</strong>: <code>migration.aggregate</code></td></tr>
-<tr class="a">
-<td><a href="#environment"><code>&lt;environment&gt;</code></a></td>
-<td><code>String</code></td>
-<td><code>-</code></td>
-<td>Environment to configure. Default environment is 'development'.<br /><strong>Default</strong>: <code>development</code><br /><strong>User Property</strong>: <code>migration.env</code></td></tr>
-<tr class="b">
-<td><a href="#force"><code>&lt;force&gt;</code></a></td>
-<td><code>boolean</code></td>
-<td><code>-</code></td>
-<td>Forces script to continue even if SQL errors are encountered.<br /><strong>Default</strong>: <code>false</code><br /><strong>User Property</strong>: <code>migration.force</code></td></tr>
 <tr class="a">
 <td><a href="#locale"><code>&lt;locale&gt;</code></a></td>
 <td><code>String</code></td>
@@ -111,16 +111,11 @@ Class to generate a Maven report.</p>
 <td><code>-</code></td>
 <td>Timestamp for reproducible output archive entries, either formatted as ISO 8601 <code>yyyy-MM-dd'T'HH:mm:ssXXX</code> or as an int representing seconds since the epoch (like <a href="https://reproducible-builds.org/docs/source-date-epoch/">SOURCE_DATE_EPOCH</a>).<br /><strong>Default</strong>: <code>${project.build.outputTimestamp}</code></td></tr>
 <tr class="b">
-<td><a href="#repository"><code>&lt;repository&gt;</code></a></td>
-<td><code>File</code></td>
-<td><code>-</code></td>
-<td>Location of migrate repository.<br /><strong>Default</strong>: <code>.</code><br /><strong>User Property</strong>: <code>migration.path</code></td></tr>
-<tr class="a">
 <td><a href="#siteDirectory"><code>&lt;siteDirectory&gt;</code></a></td>
 <td><code>File</code></td>
 <td><code>-</code></td>
 <td>Directory containing the <code>site.xml</code> file.<br /><strong>Default</strong>: <code>${project.basedir}/src/site</code></td></tr>
-<tr class="b">
+<tr class="a">
 <td><a href="#skip"><code>&lt;skip&gt;</code></a></td>
 <td><code>boolean</code></td>
 <td><code>-</code></td>
@@ -132,27 +127,20 @@ Class to generate a Maven report.</p>
 <li><strong>Type</strong>: <code>boolean</code></li>
 <li><strong>Required</strong>: <code>No</code></li>
 <li><strong>User Property</strong>: <code>migration.aggregate</code></li>
-<li><strong>Default</strong>: <code>false</code></li></ul><hr /></section><a id="environment"></a><section><a id="a.3Cenvironment.3E"></a>
-<h3>&lt;environment&gt;</h3>
-<div>Environment to configure. Default environment is 'development'.</div>
-<ul>
-<li><strong>Type</strong>: <code>java.lang.String</code></li>
-<li><strong>Required</strong>: <code>No</code></li>
-<li><strong>User Property</strong>: <code>migration.env</code></li>
-<li><strong>Default</strong>: <code>development</code></li></ul><hr /></section><a id="force"></a><section><a id="a.3Cforce.3E"></a>
-<h3>&lt;force&gt;</h3>
-<div>Forces script to continue even if SQL errors are encountered.</div>
-<ul>
-<li><strong>Type</strong>: <code>boolean</code></li>
-<li><strong>Required</strong>: <code>No</code></li>
-<li><strong>User Property</strong>: <code>migration.force</code></li>
 <li><strong>Default</strong>: <code>false</code></li></ul><hr /></section><a id="locale"></a><section><a id="a.3Clocale.3E"></a>
 <h3>&lt;locale&gt;</h3>
 <div>The locale to use when the report generation is invoked directly as a standalone Mojo. The value is parsed like a locale of the Maven Site Plugin's <code>locales</code> parameter (<code>SiteTool.getSiteLocales(String)</code>); <code>default</code> means <code>SiteTool.DEFAULT_LOCALE</code>.</div>
 <ul>
 <li><strong>Type</strong>: <code>java.lang.String</code></li>
 <li><strong>Required</strong>: <code>No</code></li>
-<li><strong>Default</strong>: <code>default</code></li></ul><hr /></section><a id="outputFormat"></a><section><a id="a.3CoutputFormat.3E"></a>
+<li><strong>Default</strong>: <code>default</code></li></ul><hr /></section><a id="outputDirectory"></a><section><a id="a.3CoutputDirectory.3E"></a>
+<h3>&lt;outputDirectory&gt;</h3>
+<div>The shared output directory for the report. Note that this parameter is only evaluated if the goal is run directly from the command line. If the goal is run indirectly as part of a site generation, the shared output directory configured in the <a href="https://maven.apache.org/plugins/maven-site-plugin/site-mojo.html#outputDirectory">Maven Site Plugin</a> is used instead.
+<p>A plugin may use any subdirectory structure (either using a hard-coded name or, ideally, an additional user-defined mojo parameter with a default value) to generate multi-page reports or external reports with the main output file (entry point) denoted by <code>getOutputPath()</code>.</p></div>
+<ul>
+<li><strong>Type</strong>: <code>java.io.File</code></li>
+<li><strong>Required</strong>: <code>Yes</code></li>
+<li><strong>Default</strong>: <code>${project.build.directory}/reports</code></li></ul><hr /></section><a id="outputFormat"></a><section><a id="a.3CoutputFormat.3E"></a>
 <h3>&lt;outputFormat&gt;</h3>
 <div>The report output format: null by default, to represent a site, but can be configured to a Doxia Sink id.</div>
 <ul>
@@ -164,14 +152,7 @@ Class to generate a Maven report.</p>
 <ul>
 <li><strong>Type</strong>: <code>java.lang.String</code></li>
 <li><strong>Required</strong>: <code>No</code></li>
-<li><strong>Default</strong>: <code>${project.build.outputTimestamp}</code></li></ul><hr /></section><a id="repository"></a><section><a id="a.3Crepository.3E"></a>
-<h3>&lt;repository&gt;</h3>
-<div>Location of migrate repository.</div>
-<ul>
-<li><strong>Type</strong>: <code>java.io.File</code></li>
-<li><strong>Required</strong>: <code>No</code></li>
-<li><strong>User Property</strong>: <code>migration.path</code></li>
-<li><strong>Default</strong>: <code>.</code></li></ul><hr /></section><a id="siteDirectory"></a><section><a id="a.3CsiteDirectory.3E"></a>
+<li><strong>Default</strong>: <code>${project.build.outputTimestamp}</code></li></ul><hr /></section><a id="siteDirectory"></a><section><a id="a.3CsiteDirectory.3E"></a>
 <h3>&lt;siteDirectory&gt;</h3>
 <div>Directory containing the <code>site.xml</code> file.</div>
 <ul>

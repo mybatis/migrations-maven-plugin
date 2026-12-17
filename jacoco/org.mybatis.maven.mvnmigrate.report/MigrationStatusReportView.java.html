@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MigrationStatusReportView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MyBatis Migrations Maven plugin</a> &gt; <a href="index.source.html" class="el_package">org.mybatis.maven.mvnmigrate.report</a> &gt; <span class="el_source">MigrationStatusReportView.java</span></div><h1>MigrationStatusReportView.java</h1><pre class="source lang-java linenums">/*
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.mybatis.maven.mvnmigrate.report;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.ResourceBundle;
+
+import org.apache.ibatis.migration.Change;
+import org.apache.maven.doxia.sink.Sink;
+import org.apache.maven.project.MavenProject;
+
+/**
+ * View of status report.
+ */
+<span class="fc" id="L30">public final class MigrationStatusReportView {</span>
+
+  /**
+   * Generates the report.
+   *
+   * @param changes
+   *          list of {@link Change}
+   * @param sink
+   *          the {@link Sink} instance
+   * @param bundle
+   *          the {@link ResourceBundle} instance
+   */
+  public void generateReport(Map&lt;MavenProject, List&lt;Change&gt;&gt; changes, Sink sink, ResourceBundle bundle,
+      boolean isAggregate) {
+
+<span class="fc" id="L45">    sink.head();</span>
+<span class="fc" id="L46">    sink.title();</span>
+<span class="fc" id="L47">    sink.text(bundle.getString(&quot;migration.status.report.header&quot;));</span>
+<span class="fc" id="L48">    sink.title_();</span>
+<span class="fc" id="L49">    sink.head_();</span>
+<span class="fc" id="L50">    sink.body();</span>
+
+<span class="fc" id="L52">    sink.section1();</span>
+<span class="fc" id="L53">    sink.sectionTitle1();</span>
+<span class="fc" id="L54">    sink.text(bundle.getString(&quot;migration.status.report.mainTitle&quot;));</span>
+<span class="fc" id="L55">    sink.sectionTitle1_();</span>
+<span class="fc" id="L56">    sink.section1_();</span>
+<span class="fc" id="L57">    sink.lineBreak();</span>
+
+<span class="fc" id="L59">    sink.section2();</span>
+<span class="fc" id="L60">    sink.sectionTitle2();</span>
+<span class="fc" id="L61">    sink.text(bundle.getString(&quot;migration.status.report.secondSectionTitle&quot;));</span>
+<span class="fc" id="L62">    sink.sectionTitle2_();</span>
+
+<span class="fc bfc" id="L64" title="All 2 branches covered.">    for (Entry&lt;MavenProject, List&lt;Change&gt;&gt; entry : changes.entrySet()) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">      if (isAggregate) {</span>
+<span class="fc" id="L66">        sink.section3();</span>
+<span class="fc" id="L67">        sink.sectionTitle3();</span>
+<span class="fc" id="L68">        sink.text(bundle.getString(&quot;migration.status.report.moduleTitle&quot;) + entry.getKey().getName());</span>
+<span class="fc" id="L69">        sink.sectionTitle3_();</span>
+      }
+
+<span class="fc" id="L72">      generateStatisticsTable(sink, entry.getValue());</span>
+
+<span class="fc bfc" id="L74" title="All 2 branches covered.">      if (isAggregate) {</span>
+<span class="fc" id="L75">        sink.section3_();</span>
+      }
+<span class="fc" id="L77">    }</span>
+
+<span class="fc" id="L79">    sink.section2_();</span>
+<span class="fc" id="L80">    sink.lineBreak();</span>
+
+<span class="fc" id="L82">    sink.section2();</span>
+<span class="fc" id="L83">    sink.sectionTitle2();</span>
+<span class="fc" id="L84">    sink.text(bundle.getString(&quot;migration.status.report.thirdSectionTitle&quot;));</span>
+<span class="fc" id="L85">    sink.sectionTitle2_();</span>
+
+<span class="fc bfc" id="L87" title="All 2 branches covered.">    for (Entry&lt;MavenProject, List&lt;Change&gt;&gt; entry : changes.entrySet()) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">      if (isAggregate) {</span>
+<span class="fc" id="L89">        sink.section3();</span>
+<span class="fc" id="L90">        sink.sectionTitle3();</span>
+<span class="fc" id="L91">        sink.text(bundle.getString(&quot;migration.status.report.moduleTitle&quot;) + entry.getKey().getName());</span>
+<span class="fc" id="L92">        sink.sectionTitle3_();</span>
+      }
+
+<span class="fc" id="L95">      generateChangesTable(sink, entry.getValue());</span>
+
+<span class="fc bfc" id="L97" title="All 2 branches covered.">      if (isAggregate) {</span>
+<span class="fc" id="L98">        sink.section3_();</span>
+      }
+<span class="fc" id="L100">    }</span>
+
+<span class="fc" id="L102">    sink.section2_();</span>
+
+<span class="fc" id="L104">    sink.body_();</span>
+<span class="fc" id="L105">    sink.flush();</span>
+<span class="fc" id="L106">    sink.close();</span>
+<span class="fc" id="L107">  }</span>
+
+  /**
+   * Generates statistic table.
+   *
+   * @param sink
+   *          the sink
+   * @param changes
+   *          the changes
+   */
+  private void generateStatisticsTable(Sink sink, List&lt;Change&gt; changes) {
+<span class="fc" id="L118">    sink.table();</span>
+
+<span class="fc" id="L120">    sink.tableRow();</span>
+<span class="fc" id="L121">    sink.tableCell();</span>
+<span class="fc" id="L122">    sink.text(&quot; Number of migration changes: &quot;);</span>
+<span class="fc" id="L123">    sink.tableCell_();</span>
+
+<span class="fc" id="L125">    sink.tableCell();</span>
+<span class="fc" id="L126">    sink.text(&quot;&quot; + changes.size());</span>
+<span class="fc" id="L127">    sink.tableCell_();</span>
+<span class="fc" id="L128">    sink.tableRow_();</span>
+
+<span class="fc" id="L130">    sink.tableRow();</span>
+<span class="fc" id="L131">    sink.tableCell();</span>
+<span class="fc" id="L132">    sink.text(&quot; Number of pending migrations: &quot;);</span>
+<span class="fc" id="L133">    sink.tableCell_();</span>
+
+<span class="fc" id="L135">    int nop = numberOfPending(changes);</span>
+
+<span class="fc" id="L137">    sink.tableCell();</span>
+<span class="fc" id="L138">    sink.text(nop + &quot;  (&quot; + calcPerc(changes.size(), nop) + &quot;)  &quot;);</span>
+<span class="fc" id="L139">    sink.nonBreakingSpace();</span>
+<span class="fc" id="L140">    sink.figure();</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">    sink.figureGraphics(nop == 0 ? &quot;images/icon_success_sml.gif&quot; : &quot;images/icon_warning_sml.gif&quot;);</span>
+<span class="fc" id="L142">    sink.figure_();</span>
+<span class="fc" id="L143">    sink.tableCell_();</span>
+<span class="fc" id="L144">    sink.tableRow_();</span>
+
+<span class="fc" id="L146">    sink.table_();</span>
+<span class="fc" id="L147">  }</span>
+
+  /**
+   * Calculates the percentage.
+   *
+   * @param tot
+   *          the tot
+   * @param nop
+   *          the nop
+   *
+   * @return the string
+   */
+  private String calcPerc(int tot, int nop) {
+<span class="fc bfc" id="L160" title="All 2 branches covered.">    if (tot == 0) {</span>
+<span class="fc" id="L161">      return &quot;0%&quot;;</span>
+    }
+<span class="fc" id="L163">    return &quot;&quot; + ((100 * nop) / tot) + &quot;%&quot;;</span>
+  }
+
+  /**
+   * Return the number of pending change found.
+   *
+   * @param changes
+   *          list of {@link Change}
+   *
+   * @return Return the number of pending change found.
+   */
+  private int numberOfPending(List&lt;Change&gt; changes) {
+<span class="fc" id="L175">    int numberOfPending = 0;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">    for (Change change : changes) {</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">      if (change.getAppliedTimestamp() == null) {</span>
+<span class="fc" id="L178">        numberOfPending++;</span>
+      }
+<span class="fc" id="L180">    }</span>
+<span class="fc" id="L181">    return numberOfPending;</span>
+  }
+
+  /**
+   * Generate a table for the given dependencies iterator.
+   *
+   * @param sink
+   *          the {@link Sink} instance
+   * @param iter
+   *          list of {@link Change}
+   */
+  public void generateChangesTable(Sink sink, List&lt;Change&gt; iter) {
+<span class="fc" id="L193">    sink.table();</span>
+
+<span class="fc" id="L195">    sink.tableRow();</span>
+<span class="fc" id="L196">    sink.tableCell();</span>
+<span class="fc" id="L197">    sink.bold();</span>
+<span class="fc" id="L198">    sink.text(&quot;ID&quot;);</span>
+<span class="fc" id="L199">    sink.bold_();</span>
+<span class="fc" id="L200">    sink.tableCell_();</span>
+
+<span class="fc" id="L202">    sink.tableCell();</span>
+<span class="fc" id="L203">    sink.bold();</span>
+<span class="fc" id="L204">    sink.text(&quot;Applied At&quot;);</span>
+<span class="fc" id="L205">    sink.bold_();</span>
+<span class="fc" id="L206">    sink.tableCell_();</span>
+
+<span class="fc" id="L208">    sink.tableCell();</span>
+<span class="fc" id="L209">    sink.bold();</span>
+<span class="fc" id="L210">    sink.text(&quot;Description&quot;);</span>
+<span class="fc" id="L211">    sink.bold_();</span>
+<span class="fc" id="L212">    sink.tableCell_();</span>
+
+<span class="fc" id="L214">    sink.tableCell();</span>
+<span class="fc" id="L215">    sink.bold();</span>
+<span class="fc" id="L216">    sink.text(&quot;Filename&quot;);</span>
+<span class="fc" id="L217">    sink.bold_();</span>
+<span class="fc" id="L218">    sink.tableCell_();</span>
+
+<span class="fc" id="L220">    sink.tableCell();</span>
+<span class="fc" id="L221">    sink.bold();</span>
+<span class="fc" id="L222">    sink.text(&quot;Status&quot;);</span>
+<span class="fc" id="L223">    sink.bold_();</span>
+<span class="fc" id="L224">    sink.tableCell_();</span>
+
+<span class="fc" id="L226">    sink.tableRow_();</span>
+
+<span class="fc bfc" id="L228" title="All 2 branches covered.">    for (Change change : iter) {</span>
+<span class="fc" id="L229">      sink.tableRow();</span>
+
+<span class="fc" id="L231">      sink.tableCell();</span>
+<span class="fc" id="L232">      sink.text(&quot;&quot; + change.getId());</span>
+<span class="fc" id="L233">      sink.tableCell_();</span>
+
+<span class="fc" id="L235">      sink.tableCell();</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">      sink.text(change.getAppliedTimestamp() == null ? &quot; ... pending ... &quot; : change.getAppliedTimestamp());</span>
+<span class="fc" id="L237">      sink.tableCell_();</span>
+
+<span class="fc" id="L239">      sink.tableCell();</span>
+<span class="fc" id="L240">      sink.text(change.getDescription());</span>
+<span class="fc" id="L241">      sink.tableCell_();</span>
+
+<span class="fc" id="L243">      sink.tableCell();</span>
+<span class="fc" id="L244">      sink.text(change.getFilename());</span>
+<span class="fc" id="L245">      sink.tableCell_();</span>
+
+<span class="fc" id="L247">      sink.tableCell();</span>
+<span class="fc" id="L248">      sink.figure();</span>
+<span class="fc" id="L249">      sink.figureGraphics(</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">          change.getAppliedTimestamp() != null ? &quot;images/icon_success_sml.gif&quot; : &quot;images/icon_warning_sml.gif&quot;);</span>
+<span class="fc" id="L251">      sink.figure_();</span>
+<span class="fc" id="L252">      sink.tableCell_();</span>
+
+<span class="fc" id="L254">      sink.tableRow_();</span>
+<span class="fc" id="L255">    }</span>
+
+<span class="fc" id="L257">    sink.table_();</span>
+<span class="fc" id="L258">    sink.horizontalRule();</span>
+<span class="fc" id="L259">  }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
