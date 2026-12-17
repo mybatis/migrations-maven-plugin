@@ -157,7 +157,7 @@ class StatusCommandReportMojoTest {
 
     Sink sink = mock(Sink.class);
 
-    mojo.generate(sink, Locale.ENGLISH);
+    mojo.generate(sink, null, Locale.ENGLISH);
 
     verify(sink).head();
     verify(sink).body();
