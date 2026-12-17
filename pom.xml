@@ -71,10 +71,6 @@
     <!-- External Modules -->
     <maven.version>3.10.3</maven.version>
 
-    <!-- Targeted patches -->
-    <io.version>2.22.0</io.version>
-    <lang3.version>3.22.0</lang3.version>
-
     <!-- Reproducible Builds -->
     <project.build.outputTimestamp>1783725917</project.build.outputTimestamp>
 
@@ -89,18 +85,6 @@
         <version>5.25.0</version>
         <type>pom</type>
         <scope>import</scope>
-      </dependency>
-
-      <!-- Commons Patches due to maven legacy usage and vulnerabilities in many cases -->
-      <dependency>
-        <groupId>commons-io</groupId>
-        <artifactId>commons-io</artifactId>
-        <version>${io.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.apache.commons</groupId>
-        <artifactId>commons-lang3</artifactId>
-        <version>${lang3.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
