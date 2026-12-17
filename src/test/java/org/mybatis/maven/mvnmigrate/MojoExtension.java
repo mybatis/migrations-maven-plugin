@@ -15,19 +15,19 @@
  */
 package org.mybatis.maven.mvnmigrate;
 
+import java.io.IOException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
-import org.mybatis.maven.testing.AbstractMojoTestCase;
 
-public class MojoExtension implements AfterEachCallback, BeforeEachCallback {
-
-  // Make AbstractMojoTestCase concrete
-  protected AbstractMojoTestCase testCase = new AbstractMojoTestCase() {
-  };
+public class MojoExtension extends org.apache.maven.api.plugin.testing.MojoExtension
+    implements BeforeEachCallback, AfterEachCallback {
 
   protected void cleanup() {
     Path initMigrationDbFolder = Path.of("target/init");
@@ -37,29 +37,48 @@ public class MojoExtension implements AfterEachCallback, BeforeEachCallback {
   }
 
   protected static boolean deleteDir(Path dir) {
-    if (Files.isDirectory(dir)) {
-      String[] children = dir.toFile().list();
-      for (int i = 0; i < children.length; i++) {
-        boolean success = deleteDir(dir.resolve(children[i]));
-        if (!success) {
-          return false;
-        }
-      }
+    if (!Files.exists(dir)) {
+      return true;
     }
 
-    // The directory is now empty so delete it
-    return dir.toFile().delete();
+    try {
+      Files.walkFileTree(dir, new SimpleFileVisitor<Path>() {
+
+        @Override
+        public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+          Files.delete(file);
+          return FileVisitResult.CONTINUE;
+        }
+
+        @Override
+        public FileVisitResult postVisitDirectory(Path directory, IOException exception) throws IOException {
+          if (exception != null) {
+            throw exception;
+          }
+          Files.delete(directory);
+          return FileVisitResult.CONTINUE;
+        }
+
+      });
+      return true;
+    } catch (IOException e) {
+      return false;
+    }
   }
 
   @Override
   public void beforeEach(ExtensionContext context) throws Exception {
-    // Setup test case
-    testCase.setUp();
     cleanup();
+    super.beforeEach(context);
   }
 
   @Override
   public void afterEach(ExtensionContext context) throws Exception {
-    cleanup();
+    try {
+      super.afterEach(context);
+    } finally {
+      cleanup();
+    }
   }
+
 }

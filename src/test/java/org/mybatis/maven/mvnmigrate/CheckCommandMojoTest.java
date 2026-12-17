@@ -15,10 +15,9 @@
  */
 package org.mybatis.maven.mvnmigrate;
 
-import java.nio.file.Path;
-
 import org.apache.ibatis.migration.commands.DownCommand;
 import org.apache.ibatis.migration.commands.UpCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.plugin.MojoFailureException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.MethodOrderer;
@@ -26,25 +25,24 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
-@SuppressWarnings("unchecked")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CheckCommandMojoTest extends AbstractMigrateTestCase {
 
-  private static final Path CHECK_TEST_POM = Path.of("src/test/resources/unit/check-test/check-test-plugin-config.xml");
+  private static final String CHECK_TEST_POM = "src/test/resources/unit/check-test/check-test-plugin-config.xml";
 
   @Test
   @Order(1)
-  void testCheckGoalSkip() throws Exception {
-    CheckCommandMojo mojo = (CheckCommandMojo) testCase.lookupMojo("check", CHECK_TEST_POM);
+  @InjectMojo(goal = "check", pom = CHECK_TEST_POM)
+  void testCheckGoalSkip(CheckCommandMojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
   @Test
   @Order(2)
-  void testCheckGoalToString() throws Exception {
-    CheckCommandMojo mojo = (CheckCommandMojo) testCase.lookupMojo("check", CHECK_TEST_POM);
+  @InjectMojo(goal = "check", pom = CHECK_TEST_POM)
+  void testCheckGoalToString(CheckCommandMojo mojo) {
     Assertions.assertNotNull(mojo);
     Assertions.assertNotNull(mojo.toString());
     Assertions.assertFalse(mojo.toString().isEmpty());
@@ -52,27 +50,26 @@ class CheckCommandMojoTest extends AbstractMigrateTestCase {
 
   @Test
   @Order(3)
-  void testCheckGoalAfterAllMigrationsApplied() throws Exception {
-    AbstractCommandMojo<UpCommand> upMojo = (AbstractCommandMojo<UpCommand>) testCase.lookupMojo("up", CHECK_TEST_POM);
+  void testCheckGoalAfterAllMigrationsApplied(
+      @InjectMojo(goal = "up", pom = CHECK_TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
+      @InjectMojo(goal = "check", pom = CHECK_TEST_POM) CheckCommandMojo checkMojo) throws Exception {
     Assertions.assertNotNull(upMojo);
-    testCase.setVariableValueToObject(upMojo, "upSteps", (String) null);
+    MojoExtension.setVariableValueToObject(upMojo, "upSteps", null);
     upMojo.execute();
 
-    CheckCommandMojo checkMojo = (CheckCommandMojo) testCase.lookupMojo("check", CHECK_TEST_POM);
     Assertions.assertNotNull(checkMojo);
     checkMojo.execute();
   }
 
   @Test
   @Order(4)
-  void testCheckGoalWithPendingMigrations() throws Exception {
-    AbstractCommandMojo<DownCommand> downMojo = (AbstractCommandMojo<DownCommand>) testCase.lookupMojo("down",
-        CHECK_TEST_POM);
+  void testCheckGoalWithPendingMigrations(
+      @InjectMojo(goal = "down", pom = CHECK_TEST_POM) AbstractCommandMojo<DownCommand> downMojo,
+      @InjectMojo(goal = "check", pom = CHECK_TEST_POM) CheckCommandMojo checkMojo) throws Exception {
     Assertions.assertNotNull(downMojo);
-    testCase.setVariableValueToObject(downMojo, "downSteps", "1");
+    MojoExtension.setVariableValueToObject(downMojo, "downSteps", "1");
     downMojo.execute();
 
-    CheckCommandMojo checkMojo = (CheckCommandMojo) testCase.lookupMojo("check", CHECK_TEST_POM);
     Assertions.assertNotNull(checkMojo);
     Assertions.assertThrows(MojoFailureException.class, () -> checkMojo.execute());
   }

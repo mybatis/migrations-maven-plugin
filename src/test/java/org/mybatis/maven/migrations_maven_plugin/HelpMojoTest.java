@@ -15,8 +15,8 @@
  */
 package org.mybatis.maven.migrations_maven_plugin;
 
-import java.nio.file.Path;
-
+import org.apache.maven.api.plugin.testing.InjectMojo;
+import org.apache.maven.api.plugin.testing.MojoExtension;
 import org.apache.maven.plugin.Mojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -24,86 +24,86 @@ import org.mybatis.maven.mvnmigrate.AbstractMigrateTestCase;
 
 class HelpMojoTest extends AbstractMigrateTestCase {
 
-  private static final Path HELP_TEST_POM = Path.of("src/test/resources/unit/help-test/help-test-plugin-config.xml");
+  private static final String HELP_TEST_POM = "src/test/resources/unit/help-test/help-test-plugin-config.xml";
 
   @Test
-  void testHelpGoal() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoal(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithDetail() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithDetail(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "detail", true);
+    MojoExtension.setVariableValueToObject(mojo, "detail", true);
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalForSpecificGoal() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalForSpecificGoal(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "goal", "status");
+    MojoExtension.setVariableValueToObject(mojo, "goal", "status");
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithCustomLineLength() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithCustomLineLength(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "lineLength", 120);
+    MojoExtension.setVariableValueToObject(mojo, "lineLength", 120);
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithInvalidLineLength() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithInvalidLineLength(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "lineLength", 0);
+    MojoExtension.setVariableValueToObject(mojo, "lineLength", 0);
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithCustomIndentSize() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithCustomIndentSize(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "indentSize", 4);
+    MojoExtension.setVariableValueToObject(mojo, "indentSize", 4);
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithDetailAndGoal() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithDetailAndGoal(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "detail", true);
-    testCase.setVariableValueToObject(mojo, "goal", "up");
+    MojoExtension.setVariableValueToObject(mojo, "detail", true);
+    MojoExtension.setVariableValueToObject(mojo, "goal", "up");
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithUnknownGoal() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithUnknownGoal(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "goal", "unknown-goal");
+    MojoExtension.setVariableValueToObject(mojo, "goal", "unknown-goal");
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithDetailForCheckGoal() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithDetailForCheckGoal(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "detail", true);
-    testCase.setVariableValueToObject(mojo, "goal", "check");
+    MojoExtension.setVariableValueToObject(mojo, "detail", true);
+    MojoExtension.setVariableValueToObject(mojo, "goal", "check");
     mojo.execute();
   }
 
   @Test
-  void testHelpGoalWithZeroIndentSize() throws Exception {
-    Mojo mojo = testCase.lookupMojo("help", HELP_TEST_POM);
+  @InjectMojo(goal = "help", pom = HELP_TEST_POM)
+  void testHelpGoalWithZeroIndentSize(Mojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "indentSize", 0);
+    MojoExtension.setVariableValueToObject(mojo, "indentSize", 0);
     mojo.execute();
   }
 

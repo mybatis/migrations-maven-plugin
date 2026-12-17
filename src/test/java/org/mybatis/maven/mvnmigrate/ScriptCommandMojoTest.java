@@ -19,63 +19,66 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.apache.ibatis.migration.commands.ScriptCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-@SuppressWarnings("unchecked")
 class ScriptCommandMojoTest extends AbstractMigrateTestCase {
 
   @Test
-  void testScriptGoal() throws Exception {
-    AbstractCommandMojo<ScriptCommand> mojo = (AbstractCommandMojo<ScriptCommand>) testCase.lookupMojo("script",
-        testPom);
+  @InjectMojo(goal = "script", pom = TEST_POM)
+  void testScriptGoal(AbstractCommandMojo<ScriptCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "v1", "20100400000001");
-    testCase.setVariableValueToObject(mojo, "v2", "20100400000003");
+    MojoExtension.setVariableValueToObject(mojo, "v1", "20100400000001");
+    MojoExtension.setVariableValueToObject(mojo, "v2", "20100400000003");
     mojo.execute();
   }
 
   @Test
-  void testScriptToFileGoal() throws Exception {
-    AbstractCommandMojo<ScriptCommand> mojo = (AbstractCommandMojo<ScriptCommand>) testCase.lookupMojo("script",
-        testPom);
+  @InjectMojo(goal = "script", pom = TEST_POM)
+  void testScriptToFileGoal(AbstractCommandMojo<ScriptCommand> mojo) throws Exception {
+    Path output = Path.of("target/script_20100400000001-20100400000003.sql");
+
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "v1", "20100400000001");
-    testCase.setVariableValueToObject(mojo, "v2", "20100400000003");
-    testCase.setVariableValueToObject(mojo, "output",
-        Path.of("target/script_20100400000001-20100400000003.sql").toFile());
+    MojoExtension.setVariableValueToObject(mojo, "v1", "20100400000001");
+    MojoExtension.setVariableValueToObject(mojo, "v2", "20100400000003");
+    MojoExtension.setVariableValueToObject(mojo, "output", output.toFile());
     mojo.execute();
-    Assertions.assertTrue(Files.exists(Path.of("target/script_20100400000001-20100400000003.sql")));
+
+    Assertions.assertTrue(Files.exists(output));
   }
 
   @Test
-  void testScriptPending() throws Exception {
-    AbstractCommandMojo<ScriptCommand> mojo = (AbstractCommandMojo<ScriptCommand>) testCase.lookupMojo("script",
-        testPom);
+  @InjectMojo(goal = "script", pom = TEST_POM)
+  void testScriptPending(AbstractCommandMojo<ScriptCommand> mojo) throws Exception {
+    Path output = Path.of("target/script_pending.sql");
+
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "v1", "pending");
-    testCase.setVariableValueToObject(mojo, "output", Path.of("target/script_pending.sql").toFile());
+    MojoExtension.setVariableValueToObject(mojo, "v1", "pending");
+    MojoExtension.setVariableValueToObject(mojo, "output", output.toFile());
     mojo.execute();
-    Assertions.assertTrue(Files.exists(Path.of("target/script_pending.sql")));
+
+    Assertions.assertTrue(Files.exists(output));
   }
 
   @Test
-  void testScriptPendingUndo() throws Exception {
-    AbstractCommandMojo<ScriptCommand> mojo = (AbstractCommandMojo<ScriptCommand>) testCase.lookupMojo("script",
-        testPom);
+  @InjectMojo(goal = "script", pom = TEST_POM)
+  void testScriptPendingUndo(AbstractCommandMojo<ScriptCommand> mojo) throws Exception {
+    Path output = Path.of("target/script_pending_undo.sql");
+
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "v1", "pending_undo");
-    testCase.setVariableValueToObject(mojo, "output", Path.of("target/script_pending_undo.sql").toFile());
+    MojoExtension.setVariableValueToObject(mojo, "v1", "pending_undo");
+    MojoExtension.setVariableValueToObject(mojo, "output", output.toFile());
     mojo.execute();
-    Assertions.assertTrue(Files.exists(Path.of("target/script_pending_undo.sql")));
+
+    Assertions.assertTrue(Files.exists(output));
   }
 
   @Test
-  void testScriptGoalSkip() throws Exception {
-    AbstractCommandMojo<ScriptCommand> mojo = (AbstractCommandMojo<ScriptCommand>) testCase.lookupMojo("script",
-        testPom);
+  @InjectMojo(goal = "script", pom = TEST_POM)
+  void testScriptGoalSkip(AbstractCommandMojo<ScriptCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 

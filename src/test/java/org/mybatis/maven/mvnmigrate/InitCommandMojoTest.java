@@ -15,112 +15,129 @@
  */
 package org.mybatis.maven.mvnmigrate;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.apache.ibatis.migration.commands.InitializeCommand;
 import org.apache.ibatis.migration.commands.NewCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@SuppressWarnings("unchecked")
 class InitCommandMojoTest extends AbstractMigrateTestCase {
 
+  private static final Path INIT_REPOSITORY = Path.of("target/init");
+
   @BeforeEach
-  void init() throws Exception {
-    initEnvironment();
+  @InjectMojo(goal = "init", pom = TEST_POM)
+  void init(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
+    if (Files.exists(INIT_REPOSITORY)) {
+      MojoExtension.deleteDir(INIT_REPOSITORY);
+    }
+
+    Assertions.assertNotNull(mojo);
+    MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
+    mojo.execute();
+    Assertions.assertTrue(Files.exists(INIT_REPOSITORY));
   }
 
   @Test
-  void testNewGoal() throws Exception {
-    AbstractCommandMojo<NewCommand> mojo = (AbstractCommandMojo<NewCommand>) testCase.lookupMojo("new", testPom);
+  @InjectMojo(goal = "new", pom = TEST_POM)
+  void testNewGoal(AbstractCommandMojo<NewCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "repository", Path.of("target/init").toFile());
-    testCase.setVariableValueToObject(mojo, "description", "test_script");
+    MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
+    MojoExtension.setVariableValueToObject(mojo, "description", "test_script");
     mojo.execute();
 
-    final Path newRep = Path.of("target/init/scripts");
+    Path newRep = INIT_REPOSITORY.resolve("scripts");
     Assertions.assertEquals(4, newRep.toFile().listFiles().length);
   }
 
   @Test
-  void testnewGoalRequiredValue() throws Exception {
+  @InjectMojo(goal = "new", pom = TEST_POM)
+  void testnewGoalRequiredValue(AbstractCommandMojo<NewCommand> mojo) throws Exception {
+    Assertions.assertNotNull(mojo);
+    MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
+    MojoExtension.setVariableValueToObject(mojo, "description", null);
+
     try {
-      AbstractCommandMojo<NewCommand> mojo = (AbstractCommandMojo<NewCommand>) testCase.lookupMojo("new", testPom);
-      Assertions.assertNotNull(mojo);
-      testCase.setVariableValueToObject(mojo, "repository", Path.of("target/init").toFile());
-      testCase.setVariableValueToObject(mojo, "description", null);
       mojo.execute();
       Assertions.fail();
     } catch (Exception e) {
+      // Expected.
     }
   }
 
   @Test
-  void testnewGoalSetEmptyValue() throws Exception {
+  @InjectMojo(goal = "new", pom = TEST_POM)
+  void testnewGoalSetEmptyValue(AbstractCommandMojo<NewCommand> mojo) throws Exception {
+    Assertions.assertNotNull(mojo);
+    MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
+    MojoExtension.setVariableValueToObject(mojo, "description", "");
+
     try {
-      AbstractCommandMojo<NewCommand> mojo = (AbstractCommandMojo<NewCommand>) testCase.lookupMojo("new", testPom);
-      Assertions.assertNotNull(mojo);
-      testCase.setVariableValueToObject(mojo, "repository", Path.of("target/init").toFile());
-      testCase.setVariableValueToObject(mojo, "description", "");
       mojo.execute();
     } catch (Exception e) {
+      // Expected by the original test.
     }
   }
 
   @Test
-  void testNewGoalWithIdPattern() throws Exception {
-    AbstractCommandMojo<NewCommand> mojo = (AbstractCommandMojo<NewCommand>) testCase.lookupMojo("new", testPom);
+  @InjectMojo(goal = "new", pom = TEST_POM)
+  void testNewGoalWithIdPattern(AbstractCommandMojo<NewCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "repository", Path.of("target/init").toFile());
-    testCase.setVariableValueToObject(mojo, "description", "test_script_with_id_pattern");
-    testCase.setVariableValueToObject(mojo, "idPattern", "000");
+    MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
+    MojoExtension.setVariableValueToObject(mojo, "description", "test_script_with_id_pattern");
+    MojoExtension.setVariableValueToObject(mojo, "idPattern", "000");
     mojo.execute();
   }
 
   @Test
-  void testNewGoalWithTemplate() throws Exception {
-    AbstractCommandMojo<NewCommand> mojo = (AbstractCommandMojo<NewCommand>) testCase.lookupMojo("new", testPom);
+  @InjectMojo(goal = "new", pom = TEST_POM)
+  void testNewGoalWithTemplate(AbstractCommandMojo<NewCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "repository", Path.of("target/init").toFile());
-    testCase.setVariableValueToObject(mojo, "description", "test_script_with_template");
-    testCase.setVariableValueToObject(mojo, "template",
+    MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
+    MojoExtension.setVariableValueToObject(mojo, "description", "test_script_with_template");
+    MojoExtension.setVariableValueToObject(mojo, "template",
         "src/test/resources/unit/basic-test/migrate-repository/scripts/20100400000002_first_migration.sql");
     mojo.execute();
   }
 
   @Test
-  void testNewGoalSkip() throws Exception {
-    AbstractCommandMojo<NewCommand> mojo = (AbstractCommandMojo<NewCommand>) testCase.lookupMojo("new", testPom);
+  @InjectMojo(goal = "new", pom = TEST_POM)
+  void testNewGoalSkip(AbstractCommandMojo<NewCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
   @Test
-  void testInitGoalWithIdPattern() throws Exception {
+  @InjectMojo(goal = "init", pom = TEST_POM)
+  void testInitGoalWithIdPattern(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
     Path newRep = Path.of("target/init-idpattern");
-    if (newRep.toFile().exists()) {
+    if (Files.exists(newRep)) {
       MojoExtension.deleteDir(newRep);
     }
-    AbstractCommandMojo<InitializeCommand> mojo = (AbstractCommandMojo<InitializeCommand>) testCase.lookupMojo("init",
-        testPom);
+
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "repository", newRep.toFile());
-    testCase.setVariableValueToObject(mojo, "idPattern", "000");
+    MojoExtension.setVariableValueToObject(mojo, "repository", newRep.toFile());
+    MojoExtension.setVariableValueToObject(mojo, "idPattern", "000");
     mojo.execute();
-    Assertions.assertTrue(newRep.toFile().exists());
+
+    Assertions.assertTrue(Files.exists(newRep));
   }
 
   @Test
-  void testnewGoalInitRepAlreadyExist() throws Exception {
+  @InjectMojo(goal = "init", pom = TEST_POM)
+  void testnewGoalInitRepAlreadyExist(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
+    Assertions.assertNotNull(mojo);
+    MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
+
     try {
-      AbstractCommandMojo<InitializeCommand> mojo = (AbstractCommandMojo<InitializeCommand>) testCase.lookupMojo("init",
-          testPom);
-      Assertions.assertNotNull(mojo);
-      testCase.setVariableValueToObject(mojo, "repository", Path.of("target/init").toFile());
       mojo.execute();
     } catch (Exception e) {
+      // Expected because the repository already exists.
     }
   }
 
