@@ -29,41 +29,37 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 public class MojoExtension extends org.apache.maven.api.plugin.testing.MojoExtension
     implements BeforeEachCallback, AfterEachCallback {
 
-  protected void cleanup() {
-    Path initMigrationDbFolder = Path.of("target/init");
-    if (Files.exists(initMigrationDbFolder)) {
-      deleteDir(initMigrationDbFolder);
-    }
+  private static final Path INIT_MIGRATION_DB_FOLDER = Path.of("target", "init");
+  private static final Path INIT_ID_PATTERN_FOLDER = Path.of("target", "init-idpattern");
+
+  private void cleanup() throws IOException {
+    deleteDir(INIT_MIGRATION_DB_FOLDER);
+    deleteDir(INIT_ID_PATTERN_FOLDER);
   }
 
-  protected static boolean deleteDir(Path dir) {
+  protected static void deleteDir(Path dir) throws IOException {
     if (!Files.exists(dir)) {
-      return true;
+      return;
     }
 
-    try {
-      Files.walkFileTree(dir, new SimpleFileVisitor<Path>() {
+    Files.walkFileTree(dir, new SimpleFileVisitor<Path>() {
 
-        @Override
-        public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-          Files.delete(file);
-          return FileVisitResult.CONTINUE;
+      @Override
+      public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+        Files.delete(file);
+        return FileVisitResult.CONTINUE;
+      }
+
+      @Override
+      public FileVisitResult postVisitDirectory(Path directory, IOException exception) throws IOException {
+        if (exception != null) {
+          throw exception;
         }
+        Files.delete(directory);
+        return FileVisitResult.CONTINUE;
+      }
 
-        @Override
-        public FileVisitResult postVisitDirectory(Path directory, IOException exception) throws IOException {
-          if (exception != null) {
-            throw exception;
-          }
-          Files.delete(directory);
-          return FileVisitResult.CONTINUE;
-        }
-
-      });
-      return true;
-    } catch (IOException e) {
-      return false;
-    }
+    });
   }
 
   @Override

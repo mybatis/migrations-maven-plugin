@@ -18,9 +18,7 @@ package org.mybatis.maven.mvnmigrate;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.apache.commons.io.FileUtils;
 import org.apache.ibatis.migration.commands.InitializeCommand;
-import org.apache.maven.api.plugin.testing.MojoExtension;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -33,10 +31,6 @@ public abstract class AbstractMigrateTestCase {
     Assertions.assertNotNull(mojo);
 
     Path repository = Path.of("target", "init");
-
-    if (Files.exists(repository)) {
-      FileUtils.deleteDirectory(repository.toFile());
-    }
 
     MojoExtension.setVariableValueToObject(mojo, "repository", repository.toFile());
 

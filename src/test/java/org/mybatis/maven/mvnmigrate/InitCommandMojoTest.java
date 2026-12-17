@@ -32,10 +32,6 @@ class InitCommandMojoTest extends AbstractMigrateTestCase {
   @BeforeEach
   @InjectMojo(goal = "init", pom = TEST_POM)
   void init(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
-    if (Files.exists(INIT_REPOSITORY)) {
-      MojoExtension.deleteDir(INIT_REPOSITORY);
-    }
-
     Assertions.assertNotNull(mojo);
     MojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
     mojo.execute();
@@ -116,9 +112,6 @@ class InitCommandMojoTest extends AbstractMigrateTestCase {
   @InjectMojo(goal = "init", pom = TEST_POM)
   void testInitGoalWithIdPattern(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
     Path newRep = Path.of("target/init-idpattern");
-    if (Files.exists(newRep)) {
-      MojoExtension.deleteDir(newRep);
-    }
 
     Assertions.assertNotNull(mojo);
     MojoExtension.setVariableValueToObject(mojo, "repository", newRep.toFile());

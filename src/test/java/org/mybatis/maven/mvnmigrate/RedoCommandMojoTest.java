@@ -32,31 +32,34 @@ class RedoCommandMojoTest extends AbstractMigrateTestCase {
   }
 
   @Test
-  @InjectMojo(goal = "redo", pom = TEST_POM)
-  void testRedoGoalSkip(AbstractCommandMojo<RedoCommand> mojo) throws Exception {
+  void testRedoGoalSkip(@InjectMojo(goal = "redo", pom = TEST_POM) AbstractCommandMojo<RedoCommand> mojo)
+      throws Exception {
     Assertions.assertNotNull(mojo);
     MojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
   @Test
-  @InjectMojo(goal = "up", pom = TEST_POM)
-  void testRedoGoal(AbstractCommandMojo<UpCommand> upMojo) throws Exception {
+  void testRedoGoal(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
+      @InjectMojo(goal = "redo", pom = TEST_POM) AbstractCommandMojo<RedoCommand> redoMojo) throws Exception {
     Assertions.assertNotNull(upMojo);
     MojoExtension.setVariableValueToObject(upMojo, "upSteps", "1");
     upMojo.execute();
 
-    // The redo Mojo must be obtained separately after the up goal.
+    Assertions.assertNotNull(redoMojo);
+    redoMojo.execute();
   }
 
   @Test
-  @InjectMojo(goal = "up", pom = TEST_POM)
-  void testRedoGoalWithSteps(AbstractCommandMojo<UpCommand> upMojo) throws Exception {
+  void testRedoGoalWithSteps(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
+      @InjectMojo(goal = "redo", pom = TEST_POM) AbstractCommandMojo<RedoCommand> redoMojo) throws Exception {
     Assertions.assertNotNull(upMojo);
     MojoExtension.setVariableValueToObject(upMojo, "upSteps", "1");
     upMojo.execute();
 
-    // The redo Mojo must be obtained separately after the up goal.
+    Assertions.assertNotNull(redoMojo);
+    MojoExtension.setVariableValueToObject(redoMojo, "redoSteps", "1");
+    redoMojo.execute();
   }
 
 }
