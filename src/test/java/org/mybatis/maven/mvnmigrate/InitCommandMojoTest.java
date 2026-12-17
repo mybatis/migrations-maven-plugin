@@ -57,12 +57,7 @@ class InitCommandMojoTest extends AbstractMigrateTestCase {
     MigrationsMojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
     MigrationsMojoExtension.setVariableValueToObject(mojo, "description", null);
 
-    try {
-      mojo.execute();
-      Assertions.fail();
-    } catch (Exception e) {
-      // Expected.
-    }
+    Assertions.assertThrows(Exception.class, mojo::execute);
   }
 
   @Test
@@ -72,11 +67,7 @@ class InitCommandMojoTest extends AbstractMigrateTestCase {
     MigrationsMojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
     MigrationsMojoExtension.setVariableValueToObject(mojo, "description", "");
 
-    try {
-      mojo.execute();
-    } catch (Exception e) {
-      // Expected by the original test.
-    }
+    Assertions.assertThrows(Exception.class, mojo::execute);
   }
 
   @Test
@@ -127,11 +118,7 @@ class InitCommandMojoTest extends AbstractMigrateTestCase {
     Assertions.assertNotNull(mojo);
     MigrationsMojoExtension.setVariableValueToObject(mojo, "repository", INIT_REPOSITORY.toFile());
 
-    try {
-      mojo.execute();
-    } catch (Exception e) {
-      // Expected because the repository already exists.
-    }
+    Assertions.assertThrows(Exception.class, mojo::execute);
   }
 
 }
