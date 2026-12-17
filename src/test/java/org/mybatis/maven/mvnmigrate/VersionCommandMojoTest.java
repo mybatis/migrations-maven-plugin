@@ -15,58 +15,52 @@
  */
 package org.mybatis.maven.mvnmigrate;
 
+import org.apache.ibatis.migration.commands.InitializeCommand;
 import org.apache.ibatis.migration.commands.UpCommand;
 import org.apache.ibatis.migration.commands.VersionCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@SuppressWarnings("unchecked")
 class VersionCommandMojoTest extends AbstractMigrateTestCase {
 
-  @Test
-  void testUpVersionVersionDownGoal() throws Exception {
-    runUpGoal();
-    runVersionGoal();
-    runVersionDownGoal();
+  @BeforeEach
+  @InjectMojo(goal = "init", pom = TEST_POM)
+  void init(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
+    initEnvironment(mojo);
   }
 
   @Test
-  void testUpGoalSkip() throws Exception {
-    AbstractCommandMojo<UpCommand> mojo = (AbstractCommandMojo<UpCommand>) testCase.lookupMojo("up", testPom);
+  void testUpVersionVersionDownGoal(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
+      @InjectMojo(goal = "version", pom = TEST_POM) AbstractCommandMojo<VersionCommand> versionMojo,
+      @InjectMojo(goal = "version", pom = TEST_POM) AbstractCommandMojo<VersionCommand> versionDownMojo)
+      throws Exception {
+    Assertions.assertNotNull(upMojo);
+    MigrationsMojoExtension.setVariableValueToObject(upMojo, "upSteps", "1");
+    upMojo.execute();
+
+    Assertions.assertNotNull(versionMojo);
+    MigrationsMojoExtension.setVariableValueToObject(versionMojo, "version", "20100400000003");
+    versionMojo.execute();
+
+    Assertions.assertNotNull(versionDownMojo);
+    MigrationsMojoExtension.setVariableValueToObject(versionDownMojo, "version", "20100400000001");
+    versionDownMojo.execute();
+  }
+
+  @Test
+  void testUpGoalSkip(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
   @Test
-  void testVersionGoalSkip() throws Exception {
-    AbstractCommandMojo<VersionCommand> mojo = (AbstractCommandMojo<VersionCommand>) testCase.lookupMojo("version",
-        testPom);
+  void testVersionGoalSkip(@InjectMojo(goal = "version", pom = TEST_POM) AbstractCommandMojo<VersionCommand> mojo)
+      throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
-    mojo.execute();
-  }
-
-  protected void runUpGoal() throws Exception {
-    AbstractCommandMojo<UpCommand> mojo = (AbstractCommandMojo<UpCommand>) testCase.lookupMojo("up", testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "upSteps", "1");
-    mojo.execute();
-  }
-
-  protected void runVersionGoal() throws Exception {
-    AbstractCommandMojo<VersionCommand> mojo = (AbstractCommandMojo<VersionCommand>) testCase.lookupMojo("version",
-        testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "version", "20100400000003");
-    mojo.execute();
-  }
-
-  protected void runVersionDownGoal() throws Exception {
-    AbstractCommandMojo<VersionCommand> mojo = (AbstractCommandMojo<VersionCommand>) testCase.lookupMojo("version",
-        testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "version", "20100400000001");
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 

@@ -18,68 +18,54 @@ package org.mybatis.maven.mvnmigrate;
 import org.apache.ibatis.migration.commands.DownCommand;
 import org.apache.ibatis.migration.commands.PendingCommand;
 import org.apache.ibatis.migration.commands.UpCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@SuppressWarnings("unchecked")
 class PendingCommandMojoTest extends AbstractMigrateTestCase {
 
   @BeforeEach
-  void init() throws Exception {
-    initEnvironment();
+  @InjectMojo(goal = "init", pom = TEST_POM)
+  void init(AbstractCommandMojo<org.apache.ibatis.migration.commands.InitializeCommand> mojo) throws Exception {
+    initEnvironment(mojo);
   }
 
   @Test
-  void testUpPendingDownAllDown() throws Exception {
-    runUpGoal();
-    runPendingGoal();
-    runDownGoal();
-    runALLDownGoal();
+  void testUpPendingDownAllDown(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
+      @InjectMojo(goal = "pending", pom = TEST_POM) AbstractCommandMojo<PendingCommand> pendingMojo,
+      @InjectMojo(goal = "down", pom = TEST_POM) AbstractCommandMojo<DownCommand> downMojo,
+      @InjectMojo(goal = "down", pom = TEST_POM) AbstractCommandMojo<DownCommand> allDownMojo) throws Exception {
+
+    Assertions.assertNotNull(upMojo);
+    MigrationsMojoExtension.setVariableValueToObject(upMojo, "upSteps", null);
+    upMojo.execute();
+
+    Assertions.assertNotNull(pendingMojo);
+    pendingMojo.execute();
+
+    Assertions.assertNotNull(downMojo);
+    MigrationsMojoExtension.setVariableValueToObject(downMojo, "downSteps", "1");
+    downMojo.execute();
+
+    Assertions.assertNotNull(allDownMojo);
+    MigrationsMojoExtension.setVariableValueToObject(allDownMojo, "downSteps", "ALL");
+    allDownMojo.execute();
   }
 
   @Test
-  void testDownGoalSkip() throws Exception {
-    AbstractCommandMojo<DownCommand> mojo = (AbstractCommandMojo<DownCommand>) testCase.lookupMojo("down", testPom);
+  @InjectMojo(goal = "down", pom = TEST_POM)
+  void testDownGoalSkip(AbstractCommandMojo<DownCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
   @Test
-  void testDownGoalDefaultSteps() throws Exception {
-    runUpGoal();
-    AbstractCommandMojo<DownCommand> mojo = (AbstractCommandMojo<DownCommand>) testCase.lookupMojo("down", testPom);
+  @InjectMojo(goal = "down", pom = TEST_POM)
+  void testDownGoalDefaultSteps(AbstractCommandMojo<DownCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "downSteps", null);
-    mojo.execute();
-  }
-
-  protected void runUpGoal() throws Exception {
-    AbstractCommandMojo<UpCommand> mojo = (AbstractCommandMojo<UpCommand>) testCase.lookupMojo("up", testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "upSteps", null);
-    mojo.execute();
-  }
-
-  protected void runPendingGoal() throws Exception {
-    AbstractCommandMojo<PendingCommand> mojo = (AbstractCommandMojo<PendingCommand>) testCase.lookupMojo("pending",
-        testPom);
-    Assertions.assertNotNull(mojo);
-    mojo.execute();
-  }
-
-  protected void runDownGoal() throws Exception {
-    AbstractCommandMojo<DownCommand> mojo = (AbstractCommandMojo<DownCommand>) testCase.lookupMojo("down", testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "downSteps", "1");
-    mojo.execute();
-  }
-
-  protected void runALLDownGoal() throws Exception {
-    AbstractCommandMojo<DownCommand> mojo = (AbstractCommandMojo<DownCommand>) testCase.lookupMojo("down", testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "downSteps", "ALL");
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "downSteps", null);
     mojo.execute();
   }
 

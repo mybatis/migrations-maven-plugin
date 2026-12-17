@@ -21,33 +21,22 @@ import java.nio.file.Path;
 import org.apache.ibatis.migration.commands.InitializeCommand;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.extension.RegisterExtension;
-import org.mybatis.maven.testing.AbstractMojoTestCase;
 
-@ExtendWith(MojoExtension.class)
+@ExtendWith(MigrationsMojoExtension.class)
 public abstract class AbstractMigrateTestCase {
 
-  @RegisterExtension
-  private static MojoExtension extension = new MojoExtension();
+  protected static final String TEST_POM = "src/test/resources/unit/basic-test/basic-test-plugin-config.xml";
 
-  protected AbstractMojoTestCase testCase;
-
-  protected Path testPom = Path.of("src/test/resources/unit/basic-test/basic-test-plugin-config.xml");
-
-  public AbstractMigrateTestCase() {
-    testCase = extension.testCase;
-  }
-
-  @SuppressWarnings("unchecked")
-  protected void initEnvironment() throws Exception {
-    AbstractCommandMojo<InitializeCommand> mojo = (AbstractCommandMojo<InitializeCommand>) testCase.lookupMojo("init",
-        testPom);
+  protected void initEnvironment(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
 
-    final Path newRep = Path.of("target/init");
-    testCase.setVariableValueToObject(mojo, "repository", newRep.toFile());
+    Path repository = Path.of("target", "init");
+
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "repository", repository.toFile());
+
     mojo.execute();
-    Assertions.assertTrue(Files.exists(newRep));
+
+    Assertions.assertTrue(Files.exists(repository));
   }
 
 }

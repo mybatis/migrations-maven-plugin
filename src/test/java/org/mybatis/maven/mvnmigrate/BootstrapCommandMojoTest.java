@@ -16,27 +16,24 @@
 package org.mybatis.maven.mvnmigrate;
 
 import org.apache.ibatis.migration.commands.BootstrapCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class BootstrapCommandMojoTest extends AbstractMigrateTestCase {
 
-  @SuppressWarnings("unchecked")
   @Test
-  void testBootstrapGoal() throws Exception {
-    AbstractCommandMojo<BootstrapCommand> mojo = (AbstractCommandMojo<BootstrapCommand>) testCase
-        .lookupMojo("bootstrap", testPom);
+  @InjectMojo(goal = "bootstrap", pom = TEST_POM)
+  void testBootstrapGoal(AbstractCommandMojo<BootstrapCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
     mojo.execute();
   }
 
-  @SuppressWarnings("unchecked")
   @Test
-  void testBootstrapGoalSkip() throws Exception {
-    AbstractCommandMojo<BootstrapCommand> mojo = (AbstractCommandMojo<BootstrapCommand>) testCase
-        .lookupMojo("bootstrap", testPom);
+  @InjectMojo(goal = "bootstrap", pom = TEST_POM)
+  void testBootstrapGoalSkip(AbstractCommandMojo<BootstrapCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 

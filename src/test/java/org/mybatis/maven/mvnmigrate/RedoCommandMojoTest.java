@@ -15,54 +15,51 @@
  */
 package org.mybatis.maven.mvnmigrate;
 
+import org.apache.ibatis.migration.commands.InitializeCommand;
 import org.apache.ibatis.migration.commands.RedoCommand;
 import org.apache.ibatis.migration.commands.UpCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@SuppressWarnings("unchecked")
 class RedoCommandMojoTest extends AbstractMigrateTestCase {
 
   @BeforeEach
-  void init() throws Exception {
-    initEnvironment();
+  @InjectMojo(goal = "init", pom = TEST_POM)
+  void init(AbstractCommandMojo<InitializeCommand> mojo) throws Exception {
+    initEnvironment(mojo);
   }
 
   @Test
-  void testRedoGoalSkip() throws Exception {
-    AbstractCommandMojo<RedoCommand> mojo = (AbstractCommandMojo<RedoCommand>) testCase.lookupMojo("redo", testPom);
+  void testRedoGoalSkip(@InjectMojo(goal = "redo", pom = TEST_POM) AbstractCommandMojo<RedoCommand> mojo)
+      throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
   @Test
-  void testRedoGoal() throws Exception {
-    runUpGoal();
-    runRedoGoal();
+  void testRedoGoal(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
+      @InjectMojo(goal = "redo", pom = TEST_POM) AbstractCommandMojo<RedoCommand> redoMojo) throws Exception {
+    Assertions.assertNotNull(upMojo);
+    MigrationsMojoExtension.setVariableValueToObject(upMojo, "upSteps", "1");
+    upMojo.execute();
+
+    Assertions.assertNotNull(redoMojo);
+    redoMojo.execute();
   }
 
   @Test
-  void testRedoGoalWithSteps() throws Exception {
-    runUpGoal();
-    AbstractCommandMojo<RedoCommand> mojo = (AbstractCommandMojo<RedoCommand>) testCase.lookupMojo("redo", testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "redoSteps", "1");
-    mojo.execute();
-  }
+  void testRedoGoalWithSteps(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
+      @InjectMojo(goal = "redo", pom = TEST_POM) AbstractCommandMojo<RedoCommand> redoMojo) throws Exception {
+    Assertions.assertNotNull(upMojo);
+    MigrationsMojoExtension.setVariableValueToObject(upMojo, "upSteps", "1");
+    upMojo.execute();
 
-  protected void runUpGoal() throws Exception {
-    AbstractCommandMojo<UpCommand> mojo = (AbstractCommandMojo<UpCommand>) testCase.lookupMojo("up", testPom);
-    Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "upSteps", "1");
-    mojo.execute();
-  }
-
-  protected void runRedoGoal() throws Exception {
-    AbstractCommandMojo<RedoCommand> mojo = (AbstractCommandMojo<RedoCommand>) testCase.lookupMojo("redo", testPom);
-    Assertions.assertNotNull(mojo);
-    mojo.execute();
+    Assertions.assertNotNull(redoMojo);
+    MigrationsMojoExtension.setVariableValueToObject(redoMojo, "redoSteps", "1");
+    redoMojo.execute();
   }
 
 }

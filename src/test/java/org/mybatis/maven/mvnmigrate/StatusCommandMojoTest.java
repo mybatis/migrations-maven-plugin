@@ -16,27 +16,24 @@
 package org.mybatis.maven.mvnmigrate;
 
 import org.apache.ibatis.migration.commands.StatusCommand;
+import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class StatusCommandMojoTest extends AbstractMigrateTestCase {
 
-  @SuppressWarnings("unchecked")
   @Test
-  void testStatusGoal() throws Exception {
-    AbstractCommandMojo<StatusCommand> mojo = (AbstractCommandMojo<StatusCommand>) testCase.lookupMojo("status",
-        testPom);
+  @InjectMojo(goal = "status", pom = TEST_POM)
+  void testStatusGoal(AbstractCommandMojo<StatusCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
     mojo.execute();
   }
 
-  @SuppressWarnings("unchecked")
   @Test
-  void testStatusGoalSkip() throws Exception {
-    AbstractCommandMojo<StatusCommand> mojo = (AbstractCommandMojo<StatusCommand>) testCase.lookupMojo("status",
-        testPom);
+  @InjectMojo(goal = "status", pom = TEST_POM)
+  void testStatusGoalSkip(AbstractCommandMojo<StatusCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    testCase.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
