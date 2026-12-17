@@ -72,8 +72,6 @@
     <maven.version>3.10.3</maven.version>
 
     <!-- Targeted patches -->
-    <beanutils.version>1.11.0</beanutils.version>
-    <collections.version>3.2.2</collections.version>
     <io.version>2.22.0</io.version>
     <lang3.version>3.22.0</lang3.version>
 
@@ -91,6 +89,18 @@
         <version>5.25.0</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+
+      <!-- Commons Patches due to maven legacy usage and vulnerabilities in many cases -->
+      <dependency>
+        <groupId>commons-io</groupId>
+        <artifactId>commons-io</artifactId>
+        <version>${io.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-lang3</artifactId>
+        <version>${lang3.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -213,28 +223,6 @@
       <artifactId>junit-jupiter-api</artifactId>
       <version>6.1.3</version>
       <scope>test</scope>
-    </dependency>
-
-    <!-- Commons Patches due to maven legacy usage and vulnerabilities in many cases -->
-    <dependency>
-      <groupId>commons-beanutils</groupId>
-      <artifactId>commons-beanutils</artifactId>
-      <version>${beanutils.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>commons-collections</groupId>
-      <artifactId>commons-collections</artifactId>
-      <version>${collections.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>commons-io</groupId>
-      <artifactId>commons-io</artifactId>
-      <version>${io.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-lang3</artifactId>
-      <version>${lang3.version}</version>
     </dependency>
 
     <dependency>
