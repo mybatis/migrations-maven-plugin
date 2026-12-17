@@ -38,18 +38,18 @@ class PendingCommandMojoTest extends AbstractMigrateTestCase {
       @InjectMojo(goal = "down", pom = TEST_POM) AbstractCommandMojo<DownCommand> allDownMojo) throws Exception {
 
     Assertions.assertNotNull(upMojo);
-    MojoExtension.setVariableValueToObject(upMojo, "upSteps", null);
+    MigrationsMojoExtension.setVariableValueToObject(upMojo, "upSteps", null);
     upMojo.execute();
 
     Assertions.assertNotNull(pendingMojo);
     pendingMojo.execute();
 
     Assertions.assertNotNull(downMojo);
-    MojoExtension.setVariableValueToObject(downMojo, "downSteps", "1");
+    MigrationsMojoExtension.setVariableValueToObject(downMojo, "downSteps", "1");
     downMojo.execute();
 
     Assertions.assertNotNull(allDownMojo);
-    MojoExtension.setVariableValueToObject(allDownMojo, "downSteps", "ALL");
+    MigrationsMojoExtension.setVariableValueToObject(allDownMojo, "downSteps", "ALL");
     allDownMojo.execute();
   }
 
@@ -57,7 +57,7 @@ class PendingCommandMojoTest extends AbstractMigrateTestCase {
   @InjectMojo(goal = "down", pom = TEST_POM)
   void testDownGoalSkip(AbstractCommandMojo<DownCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    MojoExtension.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
@@ -65,7 +65,7 @@ class PendingCommandMojoTest extends AbstractMigrateTestCase {
   @InjectMojo(goal = "down", pom = TEST_POM)
   void testDownGoalDefaultSteps(AbstractCommandMojo<DownCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    MojoExtension.setVariableValueToObject(mojo, "downSteps", null);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "downSteps", null);
     mojo.execute();
   }
 

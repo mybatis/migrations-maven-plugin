@@ -33,7 +33,7 @@ class BootstrapCommandMojoTest extends AbstractMigrateTestCase {
   @InjectMojo(goal = "bootstrap", pom = TEST_POM)
   void testBootstrapGoalSkip(AbstractCommandMojo<BootstrapCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    MojoExtension.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 

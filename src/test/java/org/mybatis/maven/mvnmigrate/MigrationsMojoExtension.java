@@ -22,12 +22,12 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 
+import org.apache.maven.api.plugin.testing.MojoExtension;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
-public class MojoExtension extends org.apache.maven.api.plugin.testing.MojoExtension
-    implements BeforeEachCallback, AfterEachCallback {
+public class MigrationsMojoExtension extends MojoExtension implements BeforeEachCallback, AfterEachCallback {
 
   private static final Path INIT_MIGRATION_DB_FOLDER = Path.of("target", "init");
   private static final Path INIT_ID_PATTERN_FOLDER = Path.of("target", "init-idpattern");

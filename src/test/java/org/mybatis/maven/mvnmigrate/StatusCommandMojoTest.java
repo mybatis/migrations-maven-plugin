@@ -33,7 +33,7 @@ class StatusCommandMojoTest extends AbstractMigrateTestCase {
   @InjectMojo(goal = "status", pom = TEST_POM)
   void testStatusGoalSkip(AbstractCommandMojo<StatusCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    MojoExtension.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 

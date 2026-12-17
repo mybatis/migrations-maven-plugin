@@ -37,22 +37,22 @@ class VersionCommandMojoTest extends AbstractMigrateTestCase {
       @InjectMojo(goal = "version", pom = TEST_POM) AbstractCommandMojo<VersionCommand> versionDownMojo)
       throws Exception {
     Assertions.assertNotNull(upMojo);
-    MojoExtension.setVariableValueToObject(upMojo, "upSteps", "1");
+    MigrationsMojoExtension.setVariableValueToObject(upMojo, "upSteps", "1");
     upMojo.execute();
 
     Assertions.assertNotNull(versionMojo);
-    MojoExtension.setVariableValueToObject(versionMojo, "version", "20100400000003");
+    MigrationsMojoExtension.setVariableValueToObject(versionMojo, "version", "20100400000003");
     versionMojo.execute();
 
     Assertions.assertNotNull(versionDownMojo);
-    MojoExtension.setVariableValueToObject(versionDownMojo, "version", "20100400000001");
+    MigrationsMojoExtension.setVariableValueToObject(versionDownMojo, "version", "20100400000001");
     versionDownMojo.execute();
   }
 
   @Test
   void testUpGoalSkip(@InjectMojo(goal = "up", pom = TEST_POM) AbstractCommandMojo<UpCommand> mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    MojoExtension.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
@@ -60,7 +60,7 @@ class VersionCommandMojoTest extends AbstractMigrateTestCase {
   void testVersionGoalSkip(@InjectMojo(goal = "version", pom = TEST_POM) AbstractCommandMojo<VersionCommand> mojo)
       throws Exception {
     Assertions.assertNotNull(mojo);
-    MojoExtension.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 

@@ -22,7 +22,7 @@ import org.apache.ibatis.migration.commands.InitializeCommand;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-@ExtendWith(MojoExtension.class)
+@ExtendWith(MigrationsMojoExtension.class)
 public abstract class AbstractMigrateTestCase {
 
   protected static final String TEST_POM = "src/test/resources/unit/basic-test/basic-test-plugin-config.xml";
@@ -32,7 +32,7 @@ public abstract class AbstractMigrateTestCase {
 
     Path repository = Path.of("target", "init");
 
-    MojoExtension.setVariableValueToObject(mojo, "repository", repository.toFile());
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "repository", repository.toFile());
 
     mojo.execute();
 

@@ -35,7 +35,7 @@ class CheckCommandMojoTest extends AbstractMigrateTestCase {
   @InjectMojo(goal = "check", pom = CHECK_TEST_POM)
   void testCheckGoalSkip(CheckCommandMojo mojo) throws Exception {
     Assertions.assertNotNull(mojo);
-    MojoExtension.setVariableValueToObject(mojo, "skip", true);
+    MigrationsMojoExtension.setVariableValueToObject(mojo, "skip", true);
     mojo.execute();
   }
 
@@ -54,7 +54,7 @@ class CheckCommandMojoTest extends AbstractMigrateTestCase {
       @InjectMojo(goal = "up", pom = CHECK_TEST_POM) AbstractCommandMojo<UpCommand> upMojo,
       @InjectMojo(goal = "check", pom = CHECK_TEST_POM) CheckCommandMojo checkMojo) throws Exception {
     Assertions.assertNotNull(upMojo);
-    MojoExtension.setVariableValueToObject(upMojo, "upSteps", null);
+    MigrationsMojoExtension.setVariableValueToObject(upMojo, "upSteps", null);
     upMojo.execute();
 
     Assertions.assertNotNull(checkMojo);
@@ -67,7 +67,7 @@ class CheckCommandMojoTest extends AbstractMigrateTestCase {
       @InjectMojo(goal = "down", pom = CHECK_TEST_POM) AbstractCommandMojo<DownCommand> downMojo,
       @InjectMojo(goal = "check", pom = CHECK_TEST_POM) CheckCommandMojo checkMojo) throws Exception {
     Assertions.assertNotNull(downMojo);
-    MojoExtension.setVariableValueToObject(downMojo, "downSteps", "1");
+    MigrationsMojoExtension.setVariableValueToObject(downMojo, "downSteps", "1");
     downMojo.execute();
 
     Assertions.assertNotNull(checkMojo);
